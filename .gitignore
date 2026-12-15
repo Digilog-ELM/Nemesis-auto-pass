@@ -1,0 +1,26 @@
+# Signing keys — NEVER commit private keys to a public repository
+keys/
+*.p12
+*.jks
+*.keystore
+*.key
+*.pub
+
+# Real-car logs & diagnostic captures — NEVER commit per-car logs
+logs/
+*.log
+
+# Build outputs & binaries
+build/
+dist/
+*.apk
+*.dex
+*.jar
+*.class
+*.zip
+
+# OS & cache
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

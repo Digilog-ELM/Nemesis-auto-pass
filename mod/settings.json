@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "settings": [
+    {
+      "key": "enabled",
+      "type": "toggle",
+      "default": true,
+      "title": "Auto Pass (안전문구 자동 통과)",
+      "description": "부팅 및 슬립 복귀 시 안전 문구 동의 화면(ConsentScreenUI)을 공식 Binder API로 자동 통과합니다."
+    },
+    {
+      "key": "delay_ms",
+      "type": "choice",
+      "default": "1500",
+      "title": "확인 버튼 활성화 후 대기 시간",
+      "description": "부팅/웨이크 시 동의 버튼 활성화 후 대기 시간입니다. 다중 프로필 선택이 필요하면 3~5초를 권장합니다.",
+      "options": [
+        { "value": "0", "title": "즉시 (0초)" },
+        { "value": "500", "title": "0.5초" },
+        { "value": "1000", "title": "1초" },
+        { "value": "1500", "title": "1.5초 (기본·권장)" },
+        { "value": "3000", "title": "3초 (프로필 선택 여유)" },
+        { "value": "5000", "title": "5초 (프로필 선택 여유)" }
+      ]
+    },
+    {
+      "key": "hide_mode",
+      "type": "choice",
+      "default": "hide_first",
+      "title": "호출 API 방식",
+      "description": "프로필 활성 Gen5W 차량에서는 hideConsentScreen()이 동의·프로필 확정·화면 닫기를 한 번에 처리합니다.",
+      "options": [
+        { "value": "hide_first", "title": "hideConsentScreen 우선 호출 (권장)" },
+        { "value": "both", "title": "hideConsentScreen + agreeUserLicense 동시 호출" },
+        { "value": "agree_only", "title": "agreeUserLicense만 호출" }
+      ]
+    },
+    {
+      "key": "wait_camera",
+      "type": "toggle",
+      "default": true,
+      "title": "후방카메라·AVM 표시 중 대기",
+      "description": "후진(R) 또는 후방카메라/AVM이 떠 있을 때는 충돌 방지를 위해 대기하고, 종료 후 처리합니다."
+    }
+  ]
+}

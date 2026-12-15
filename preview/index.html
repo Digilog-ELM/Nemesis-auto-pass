@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auto Pass v1.1.0 — Gen5W 1920×720 (240dpi 실차 안전영역) 미리보기</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
+  body {
+    background: #060910;
+    color: #F1F5F9;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 16px;
+  }
+  .meta-bar {
+    width: 100%;
+    max-width: 1280px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #94A3B8;
+    font-size: 13px;
+    margin-bottom: 10px;
+    gap: 12px;
+  }
+  .meta-btn {
+    background: #1B273B;
+    border: 1px solid #2FD3C4;
+    color: #2FD3C4;
+    border-radius: 7px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  /* Exact 1920x720 aspect ratio scaled cleanly; represents 1280x480dp at 240dpi (1.5x) */
+  .screen-frame {
+    width: 1280px;
+    max-width: 100%;
+    height: 480px;
+    background: #0C121E;
+    border: 2px solid #2B3B54;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+    position: relative;
+  }
+  /* Simulated Gen5W 90px (60dp) top status bar to guarantee zero vertical clipping */
+  .status-bar-sim {
+    height: 60px;
+    background: #070A12;
+    border-bottom: 1px solid #1E293B;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+    font-size: 13px;
+    color: #94A3B8;
+    flex-shrink: 0;
+  }
+  .status-bar-sim.hidden { display: none; }
+
+  .app-root {
+    flex: 1;
+    min-height: 0;
+    padding: 8px 18px 10px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  /* Header with compact single-row height (54dp) + top-right Digilog-ELM signature */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #151E2E;
+    border: 1px solid #2B3B54;
+    border-radius: 11px;
+    padding: 7px 14px;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+  }
+  .title-block { display: flex; flex-direction: column; min-width: 0; }
+  .title-row { display: flex; align-items: center; gap: 8px; }
+  .title { font-size: 18px; font-weight: 700; color: #F1F5F9; line-height: 1.15; }
+  .ver-pill {
+    font-size: 11px; font-weight: 700; color: #2FD3C4;
+    background: #144246; border: 1px solid #2FD3C4;
+    border-radius: 5px; padding: 1px 7px;
+  }
+  .subtitle { font-size: 11px; color: #94A3B8; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .sig-corner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+  }
+  .sig-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #2FD3C4;
+    background: #0C121E;
+    border: 1px solid #2B3B54;
+    border-radius: 5px;
+    padding: 1px 7px;
+    letter-spacing: 0.3px;
+  }
+  .header-btns { display: flex; gap: 7px; align-items: center; }
+
+  .btn {
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #F1F5F9;
+    padding: 0 12px;
+    height: 36px;
+    cursor: pointer;
+    border: 1px solid #2B3B54;
+    background: #1B273B;
+    transition: all 0.12s ease;
+  }
+  .btn:hover { filter: brightness(1.12); }
+  .btn-on { background: #14532D; border-color: #22C55E; min-width: 128px; }
+  .btn-off { background: #5B1B1F; border-color: #EF4444; min-width: 128px; }
+  .btn-accent { background: #144246; border-color: #2FD3C4; color: #F1F5F9; }
+  .btn-muted { background: #0C121E; border-color: #2B3B54; color: #94A3B8; }
+
+  .body {
+    flex: 1;
+    display: flex;
+    gap: 10px;
+    min-height: 0;
+  }
+  .col-left {
+    flex: 0.43;
+    background: #151E2E;
+    border: 1px solid #2B3B54;
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .col-right {
+    flex: 0.57;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+  .card {
+    background: #151E2E;
+    border: 1px solid #2B3B54;
+    border-radius: 12px;
+    padding: 10px 14px;
+    flex-shrink: 0;
+  }
+  .card-log {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 9px 14px;
+  }
+  .section-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .muted-lbl { font-size: 12px; font-weight: 700; color: #94A3B8; }
+  .conn-badge {
+    font-size: 11px; font-weight: 700; color: #22C55E;
+    background: #1B273B; border: 1px solid #2B3B54;
+    border-radius: 6px; padding: 1px 7px;
+  }
+  /* Compact horizontal hero box: saves 40dp vertically! */
+  .hero {
+    background: #1B273B;
+    border: 1px solid #2B3B54;
+    border-radius: 9px;
+    padding: 7px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 7px;
+  }
+  .hero-state { font-size: 18px; font-weight: 700; color: #22C55E; white-space: nowrap; }
+  .hero-sub { font-size: 11px; color: #94A3B8; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .diag-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .diag-row {
+    display: flex;
+    font-size: 12px;
+    line-height: 1.3;
+    padding: 2px 0;
+    border-bottom: 1px solid rgba(43,59,84,0.3);
+  }
+  .diag-k { width: 132px; color: #94A3B8; flex-shrink: 0; }
+  .diag-v { font-weight: 700; color: #F1F5F9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c-green { color: #22C55E; }
+  .c-accent { color: #2FD3C4; }
+
+  .setting-lbl { font-size: 12px; font-weight: 700; color: #F1F5F9; margin-bottom: 5px; }
+  .btn-row { display: flex; gap: 5px; margin-bottom: 8px; }
+  .btn-row .btn { flex: 1; height: 33px; padding: 0 5px; font-size: 12px; }
+  .cam-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .cam-text { font-size: 12px; color: #F1F5F9; }
+  .log-box {
+    flex: 1;
+    margin-top: 5px;
+    background: #0C121E;
+    border: 1px solid #2B3B54;
+    border-radius: 7px;
+    padding: 6px 9px;
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    color: #94A3B8;
+    line-height: 1.4;
+    overflow-y: auto;
+    white-space: pre-wrap;
+  }
+  .spacer { flex: 1; min-height: 4px; }
+  .manual-btn { width: 100%; height: 38px; font-size: 13px; margin-top: 6px; }
+</style>
+</head>
+<body>
+  <div class="meta-bar">
+    <span>Gen5W 실차 기준 <b>1920×720 @ 240dpi (1280×480dp / 상태바 포함 시 420dp)</b> — 세로 잘림 완전 해소 레이아웃</span>
+    <button id="btnBarToggle" class="meta-btn" onclick="toggleStatusBar()">상단 상태바(90px) ON — 실차 최악조건 기준 확인 중</button>
+  </div>
+
+  <div class="screen-frame">
+    <!-- Gen5W 90px (60dp) 상단 상태바 시뮬레이션 -->
+    <div id="statusBar" class="status-bar-sim">
+      <span>◀  홈   ·   Gen5W 상단 상태바 (90px = 60dp)</span>
+      <span>16:50  ·  12월 11일 (금)</span>
+    </div>
+
+    <div class="app-root">
+      <!-- 컴팩트 헤더 + 우측 상단 모서리 Digilog-ELM 시그니처 -->
+      <div class="header">
+        <div class="title-block">
+          <div class="title-row">
+            <span class="title">Auto Pass</span>
+            <span class="ver-pill">v1.2.0</span>
+          </div>
+          <div class="subtitle">부팅 안전문구 자동 통과 · NEMESIS 단독 (HMG-API 불필요) · 후방카메라 충돌 방지</div>
+        </div>
+        <div class="header-right">
+          <div class="header-btns">
+            <button id="btnMaster" class="btn btn-on" onclick="toggleMaster()">자동 통과 ON</button>
+            <button class="btn" onclick="appendLog('STATUS 새로고침 (agree=true)')">새로고침</button>
+            <button class="btn" onclick="appendLog('닫기')">닫기</button>
+          </div>
+          <div class="sig-corner">
+            <div class="sig-badge">Digilog-ELM</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 본문 2열 -->
+      <div class="body">
+        <!-- 좌측: 실시간 동작 상태 (총 필요 높이 ~255dp -> 420dp에서도 넉넉함!) -->
+        <div class="col-left">
+          <div class="section-top">
+            <span class="muted-lbl">실시간 동작 상태</span>
+            <span class="conn-badge">데몬 연결됨 (fd=39)</span>
+          </div>
+          <div class="hero">
+            <div id="heroState" class="hero-state">동의 통과 완료</div>
+            <div class="hero-sub">누적 통과 1회 (16:50:45)</div>
+          </div>
+          <div class="diag-list">
+            <div class="diag-row"><span class="diag-k">isUserClickedAgree()</span><span class="diag-v c-green">true</span></div>
+            <div class="diag-row"><span class="diag-k">후방카메라 / R단</span><span class="diag-v c-green">미활성 [rear=0,pgs=0,drv=0]</span></div>
+            <div class="diag-row"><span class="diag-k">전원 / 화면 상태</span><span class="diag-v">전원 ON · 화면 ON</span></div>
+            <div class="diag-row"><span class="diag-k">부팅 프로퍼티</span><span class="diag-v">boot=1 enabled=true show=true</span></div>
+            <div class="diag-row"><span class="diag-k">API 탐지</span><span class="diag-v c-accent">factory(H) mode(QA) cam(RPD)</span></div>
+            <div class="diag-row"><span class="diag-k">최근 실행 결과</span><span class="diag-v">hideConsentScreen: OK</span></div>
+          </div>
+          <div class="spacer"></div>
+          <button class="btn btn-accent manual-btn" onclick="simulateTrigger()">지금 상태 확인 · 수동 통과 테스트</button>
+        </div>
+
+        <!-- 우측: 설정(155dp) + 로그(나머지 전체) -->
+        <div class="col-right">
+          <div class="card">
+            <div class="setting-lbl">확인 버튼 활성화 후 대기 시간 (프로필 선택 여유)</div>
+            <div class="btn-row" id="delayRow">
+              <button class="btn btn-muted" data-v="0" onclick="setDelay(0)">즉시</button>
+              <button class="btn btn-muted" data-v="500" onclick="setDelay(500)">0.5초</button>
+              <button class="btn btn-muted" data-v="1000" onclick="setDelay(1000)">1초</button>
+              <button class="btn btn-accent" data-v="1500" onclick="setDelay(1500)">1.5초</button>
+              <button class="btn btn-muted" data-v="3000" onclick="setDelay(3000)">3초</button>
+              <button class="btn btn-muted" data-v="5000" onclick="setDelay(5000)">5초</button>
+            </div>
+
+            <div class="setting-lbl">호출 API 방식</div>
+            <div class="btn-row" id="modeRow">
+              <button class="btn btn-accent" data-v="hide_first" onclick="setMode('hide_first')">hideConsent 우선 (권장)</button>
+              <button class="btn btn-muted" data-v="both" onclick="setMode('both')">hide + agree 동시</button>
+              <button class="btn btn-muted" data-v="agree_only" onclick="setMode('agree_only')">agreeUserLicense만</button>
+            </div>
+
+            <div class="cam-row">
+              <span class="cam-text">후방카메라·AVM 표시 중 대기 (후진 해제 후 처리)</span>
+              <button id="btnCam" class="btn btn-on" style="min-width:96px;height:32px" onclick="toggleCam()">대기 ON</button>
+            </div>
+          </div>
+
+          <div class="card card-log">
+            <div class="muted-lbl">최근 동작 로그 (/data/local/tmp/auto-pass.log)</div>
+            <div id="logBox" class="log-box">12-11 16:50:35.120 started v1.1.0 by Digilog-ELM (start=boot, fd=39)
+12-11 16:50:38.210 props[boot_ready] boot_completed=1 enabled_screen=false
+12-11 16:50:44.275 state=DELAYING enabled_screen=true -> delaying(1500ms)
+12-11 16:50:45.780 state=VERIFYING call_hide(attempt=1/6) agree=false cam=false
+12-11 16:50:45.788 API hideConsentScreen() -> OK
+12-11 16:50:46.295 state=DONE passed_verified(attempts=1) agree=true</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  let enabled = true, delayMs = 1500, mode = 'hide_first', waitCam = true, showBar = true;
+  function toggleStatusBar() {
+    showBar = !showBar;
+    document.getElementById('statusBar').className = 'status-bar-sim' + (showBar ? '' : ' hidden');
+    document.getElementById('btnBarToggle').textContent = showBar
+      ? '상단 상태바(90px) ON — 실차 최악조건 기준 확인 중'
+      : '상단 상태바(90px) OFF — 전체화면(720px) 기준 확인 중';
+  }
+  function toggleMaster() {
+    enabled = !enabled;
+    const b = document.getElementById('btnMaster');
+    b.textContent = enabled ? '자동 통과 ON' : '자동 통과 OFF';
+    b.className = 'btn ' + (enabled ? 'btn-on' : 'btn-off');
+    document.getElementById('heroState').textContent = enabled ? '동의 통과 완료' : '대기 / 꺼짐';
+    document.getElementById('heroState').style.color = enabled ? '#22C55E' : '#94A3B8';
+    appendLog('SET enabled=' + enabled);
+  }
+  function setDelay(ms) {
+    delayMs = ms;
+    document.querySelectorAll('#delayRow .btn').forEach(b => {
+      b.className = 'btn ' + (Number(b.dataset.v) === ms ? 'btn-accent' : 'btn-muted');
+    });
+    appendLog('SET delay_ms=' + ms);
+  }
+  function setMode(m) {
+    mode = m;
+    document.querySelectorAll('#modeRow .btn').forEach(b => {
+      b.className = 'btn ' + (b.dataset.v === m ? 'btn-accent' : 'btn-muted');
+    });
+    appendLog('SET hide_mode=' + m);
+  }
+  function toggleCam() {
+    waitCam = !waitCam;
+    const b = document.getElementById('btnCam');
+    b.textContent = waitCam ? '대기 ON' : '대기 OFF';
+    b.className = 'btn ' + (waitCam ? 'btn-on' : 'btn-muted');
+    appendLog('SET wait_camera=' + waitCam);
+  }
+  function simulateTrigger() {
+    appendLog('ipc TRIGGER from=ui -> API hideConsentScreen() -> OK');
+  }
+  function appendLog(line) {
+    const box = document.getElementById('logBox');
+    const now = new Date().toTimeString().slice(0,8);
+    box.textContent += '\n12-11 ' + now + '.000 ' + line;
+    box.scrollTop = box.scrollHeight;
+  }
+</script>
+</body>
+</html>
